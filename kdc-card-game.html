@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KDC 주류 짝 맞추기</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dff3ff;--panel:#ffffff;--ink:#23395b;--accent:#ff8a3d;--back1:#4aa8ff;--back2:#2f7fe0;--face:#fffbe8;--ok:#2fb86b;--shadow:rgba(35,57,91,.18);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13203a;--panel:#1d2e52;--ink:#f1f5ff;--accent:#ffa45e;--back1:#3a86d8;--back2:#2563b0;--face:#2a3b63;--ok:#4cd68a;--shadow:rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#13203a;--panel:#1d2e52;--ink:#f1f5ff;--accent:#ffa45e;--back1:#3a86d8;--back2:#2563b0;--face:#2a3b63;--ok:#4cd68a;--shadow:rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px 12px 28px}
+h1{font-size:clamp(26px,6vw,40px);margin:4px 0 12px;font-weight:400}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:stretch;margin-bottom:14px;width:100%;max-width:520px}
+.stat{background:var(--panel);border-radius:16px;padding:8px 16px;text-align:center;box-shadow:0 3px 0 var(--shadow);min-width:90px}
+.stat small{display:block;font-size:14px;opacity:.75}
+.stat b{font-size:28px;font-weight:400;display:inline-block}
+.stat b.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.5);color:var(--accent)}}
+button{font:inherit;font-size:20px;border:0;border-radius:16px;padding:8px 20px;background:var(--accent);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#msg{min-height:30px;margin-bottom:8px;font-size:22px;color:var(--ok);text-align:center}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:520px}
+.card{aspect-ratio:1/1;perspective:700px;background:none;border:0;padding:0;box-shadow:none;border-radius:16px}
+.card:active{transform:none;box-shadow:none}
+.inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card.open .inner,.card.done .inner{transform:rotateY(180deg)}
+.f{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--shadow)}
+.back{background:repeating-linear-gradient(45deg,var(--back1) 0 10px,var(--back2) 10px 20px);font-size:clamp(24px,7vw,40px);color:#fff}
+.front{background:var(--face);transform:rotateY(180deg);font-size:clamp(15px,4.6vw,26px);text-align:center;word-break:keep-all;padding:4px}
+.front.num{font-size:clamp(22px,7vw,40px);color:var(--accent)}
+.front.name{color:var(--ink)}
+.card.done .front{outline:4px solid var(--ok);animation:bounce .6s}
+@keyframes bounce{40%{transform:rotateY(180deg) scale(1.15)}}
+.card.wrong .front{animation:shake .4s}
+@keyframes shake{25%{transform:rotateY(180deg) translateX(-6px)}75%{transform:rotateY(180deg) translateX(6px)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#win{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:6;background:rgba(0,0,0,.35)}
+#win.show{display:flex}
+.modal{background:var(--panel);border-radius:24px;padding:28px 32px;text-align:center;max-width:90%;box-shadow:0 8px 0 var(--shadow);animation:pop2 .5s}
+@keyframes pop2{from{transform:scale(.5);opacity:0}}
+.modal h2{margin:0 0 6px;font-size:34px;font-weight:400}
+.modal p{margin:0 0 16px;font-size:20px}
+.big{position:fixed;z-index:7;font-size:clamp(110px,28vw,220px);transform:translate(-50%,-50%);pointer-events:none;animation:bigfx 1.4s ease-out forwards}
+@keyframes bigfx{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}25%{transform:translate(-50%,-50%) scale(1.1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+#board{container-type:inline-size}
+.front{font-size:clamp(15px,4.6cqw,44px)}
+.front.num{font-size:clamp(22px,8cqw,72px)}
+.card,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{min-height:100dvh}
+@media (min-width:700px){
+ h1{font-size:46px}
+ .bar,#board{max-width:720px}
+ .bar{gap:16px}
+ .stat{padding:10px 26px;min-width:120px}
+ .stat small{font-size:18px}.stat b{font-size:38px}
+ button{font-size:26px;padding:12px 28px}
+ #board{gap:16px}
+ #msg{font-size:28px}
+ .modal h2{font-size:48px}.modal p{font-size:28px}
+}
+@media (min-width:700px) and (orientation:landscape){
+ #board{grid-template-columns:repeat(5,1fr);max-width:min(900px,calc((100dvh - 270px)*1.25))}
+ .front{font-size:clamp(15px,3.7cqw,40px)}
+ .front.num{font-size:clamp(22px,6.5cqw,64px)}
+ h1{font-size:36px;margin:0 0 8px}
+}
+@media (min-width:700px) and (orientation:portrait){
+ #board{max-width:min(720px,calc((100dvh - 300px)*.8))}
+}
+@media (prefers-reduced-motion:reduce){.inner{transition:none}*{animation:none!important}}
+</style>
+</head>
+<body>
+<h1>📚 KDC 주류 짝 맞추기</h1>
+<div class="bar">
+  <div class="stat"><small>점수</small><b id="score">0</b></div>
+  <div class="stat"><small>시도</small><b id="tries">0</b></div>
+  <div class="stat"><small>찾은 짝</small><b id="pairs">0</b>/10</div>
+  <button id="restart" type="button">다시 시작</button>
+</div>
+<div id="msg" aria-live="polite"></div>
+<div id="board" aria-label="카드판"></div>
+<canvas id="fx"></canvas>
+<div id="win" role="dialog" aria-live="polite">
+  <div class="modal">
+    <h2>🎉 모두 찾았어요!</h2>
+    <p id="result"></p>
+    <button id="again" type="button">한 번 더 하기</button>
+  </div>
+</div>
+
+<script>
+const KDC=[['000','총류'],['100','철학'],['200','종교'],['300','사회과학'],['400','자연과학'],['500','기술과학'],['600','예술'],['700','언어'],['800','문학'],['900','역사']];
+const K={};KDC.forEach(([n,t])=>K[n]=n+' = '+t);
+const msg=document.getElementById('msg');
+const board=document.getElementById('board'),scoreEl=document.getElementById('score'),triesEl=document.getElementById('tries'),pairsEl=document.getElementById('pairs');
+let first=null,lock=false,score=0,tries=0,pairs=0;
+
+/* 효과음: Web Audio로 직접 합성 */
+let ac=null;
+function tone(f,t,d,type='sine',v=.18){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;
+    o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+    o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d);
+  }catch(e){}
+}
+const sFlip=()=>tone(520,0,.08,'triangle');
+const sMatch=()=>{tone(660,0,.15);tone(880,.12,.25)};
+const sWrong=()=>{tone(220,0,.18,'sawtooth',.12);tone(165,.15,.25,'sawtooth',.12)};
+const sWin=()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.3,'triangle',.2));
+function noise(t,d,v,f){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(ac.currentTime+t)}catch(e){}}
+function sBoom(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(400,s);o.frequency.exponentialRampToValueAtTime(1700,s+.25);g.gain.setValueAtTime(.08,s);g.gain.linearRampToValueAtTime(0,s+.25);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+.26)}catch(e){}
+  noise(.25,.6,.55,700);
+  for(let i=0;i<7;i++)noise(.35+i*.06,.05,.25,6000);
+}
+function sCheer(){noise(0,2,.12,3500);for(let i=0;i<14;i++)noise(.1+i*.12,.06,.2,5000)}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function bump(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+
+function start(){
+  document.getElementById('win').classList.remove('show');
+  first=null;lock=false;score=0;tries=0;pairs=0;
+  scoreEl.textContent=0;triesEl.textContent=0;pairsEl.textContent=0;msg.textContent='번호 카드와 주제 카드를 짝지어 보세요!';
+  board.innerHTML='';
+  const deck=[];KDC.forEach(([n,t])=>{deck.push({id:n,txt:n,k:'num'},{id:n,txt:t,k:'name'})});
+  shuffle(deck).forEach(d=>{
+    const c=document.createElement('button');
+    c.type='button';c.className='card';c.dataset.a=d.id;c.setAttribute('aria-label','카드');
+    c.innerHTML='<div class="inner"><div class="f back">📚</div><div class="f front '+d.k+'">'+d.txt+'</div></div>';
+    c.addEventListener('click',()=>flip(c));
+    board.appendChild(c);
+  });
+}
+
+function flip(c){
+  if(lock||c.classList.contains('open')||c.classList.contains('done'))return;
+  c.classList.add('open');sFlip();
+  if(!first){first=c;return}
+  tries++;triesEl.textContent=tries;lock=true;
+  const a=first,b=c;first=null;
+  if(a.dataset.a===b.dataset.a){
+    setTimeout(()=>{
+      [a,b].forEach(x=>{x.classList.remove('open');x.classList.add('done')});
+      score+=10;pairs++;
+      scoreEl.textContent=score;pairsEl.textContent=pairs;bump(scoreEl);bump(pairsEl);
+      sMatch();burst(b,18);lock=false;msg.textContent='✔ '+K[a.dataset.a];
+      if(pairs===10)setTimeout(win,600);
+    },500);
+  }else{
+    setTimeout(()=>{
+      a.classList.add('wrong');b.classList.add('wrong');sWrong();
+      score=Math.max(0,score-1);scoreEl.textContent=score;
+    },450);
+    setTimeout(()=>{
+      [a,b].forEach(x=>x.classList.remove('open','wrong'));lock=false;
+    },1000);
+  }
+}
+
+/* 효과 이미지: 캔버스 파티클 (폭죽) */
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');
+let parts=[],raf=0;
+function resize(){cv.width=innerWidth;cv.height=innerHeight}
+addEventListener('resize',resize);resize();
+const COLORS=['#ff5d5d','#ffd23f','#3ddc97','#4aa8ff','#c77dff','#ff8a3d'];
+function burst(el,n,x,y){
+  const r=el?el.getBoundingClientRect():null;
+  x=x??r.left+r.width/2;y=y??r.top+r.height/2;
+  for(let i=0;i<n;i++){
+    const big=n>30,ang=Math.random()*Math.PI*2,sp=big?4+Math.random()*11:2+Math.random()*4;
+    parts.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-1,life:big?90+Math.random()*50:60+Math.random()*30,c:COLORS[i%6],s:big?6+Math.random()*8:3+Math.random()*4,star:Math.random()<(big?.45:.3)});
+  }
+  if(!raf)loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life>0);
+  parts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.99;p.life--;
+    cx.globalAlpha=Math.min(1,p.life/30);cx.fillStyle=p.c;
+    if(p.star){cx.font=(p.s*4)+'px sans-serif';cx.fillText('★',p.x,p.y)}
+    else{cx.beginPath();cx.arc(p.x,p.y,p.s,0,7);cx.fill()}
+  });
+  cx.globalAlpha=1;
+  raf=parts.length?requestAnimationFrame(loop):0;
+}
+function bigFx(x,y){const e=document.createElement('div');e.className='big';e.textContent=['🎆','🎇','✨','🎉'][Math.random()*4|0];e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}
+function win(){
+  sWin();sCheer();
+  document.getElementById('result').textContent='점수 '+score+'점 · '+tries+'번 만에 성공!';
+  document.getElementById('win').classList.add('show');
+  let k=0;const t=setInterval(()=>{
+    const x=innerWidth*(.15+Math.random()*.7),y=innerHeight*(.15+Math.random()*.4);
+    burst(null,90,x,y);bigFx(x,y);sBoom();
+    if(++k>=10)clearInterval(t);
+  },450);
+}
+document.getElementById('restart').addEventListener('click',start);
+document.getElementById('again').addEventListener('click',start);
+start();
+</script>
+</body>
+</html>
