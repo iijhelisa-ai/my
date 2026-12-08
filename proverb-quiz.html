@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>속담 이어말하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --paper:#f6f9ff;--grid:#dbe6fb;--card:#ffffff;--ink:#1f2a6b;--sub:#56608f;
+  --blue:#3b5bdb;--blue-d:#2a43a8;--yellow:#ffd84d;--yellow-d:#d9ab12;--green:#1f9d67;--green-d:#147049;
+  --red:#e5484d;--line:#c5d2f2;--chip:#eef3ff;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;--paper:#141a38;--grid:#1f2850;--card:#1d2550;--ink:#eef1ff;--sub:#a9b2e0;
+    --blue:#7c94ff;--blue-d:#4d63d1;--yellow:#ffd84d;--yellow-d:#b88d00;--green:#3fd09a;--green-d:#1b8a62;--red:#ff7a7e;--line:#34407a;--chip:#26306a;
+  }
+}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#141a38;--grid:#1f2850;--card:#1d2550;--ink:#eef1ff;--sub:#a9b2e0;--blue:#7c94ff;--blue-d:#4d63d1;--green:#3fd09a;--green-d:#1b8a62;--red:#ff7a7e;--line:#34407a;--chip:#26306a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:18px;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+.screen{display:none}.screen.on{display:block}
+.tabs{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs[hidden]{display:none}
+.opt{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:19px;cursor:pointer}
+.opt input{width:24px;height:24px;accent-color:var(--blue);flex:none}
+.dlg{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,20,50,.55)}
+.dlg[hidden]{display:none}
+.gear{font:inherit;font-size:22px;line-height:1;width:44px;height:44px;padding:0;border:2px solid var(--line);border-radius:50%;background:var(--card);color:var(--sub);opacity:.75;cursor:pointer}
+.gear:hover,.gear:focus-visible{opacity:1;color:var(--ink);border-color:var(--ink)}
+
+h1{font-size:clamp(40px,11vw,64px);line-height:1.1;margin:18px 0 8px;letter-spacing:-1px;text-align:center}
+h1 .hl{background:linear-gradient(transparent 55%,var(--yellow) 55%);padding:0 6px}
+.lead{color:var(--sub);margin:0 0 22px;font-size:19px;text-align:center}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink);padding:20px;margin-bottom:26px}
+.card h2{margin:0 0 4px;font-size:22px;font-weight:400}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.big{font-size:44px;color:var(--blue)}
+input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
+.scale{display:flex;justify-content:space-between;color:var(--sub);font-size:15px}
+.btn{font:inherit;font-size:22px;border:3px solid var(--ink);border-radius:16px;padding:12px 22px;cursor:pointer;color:#1f2a6b;background:var(--yellow);box-shadow:0 6px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.blue{background:var(--blue);color:#fff}.btn.green{background:var(--green);color:#fff}.btn.ghost{background:var(--card);color:var(--ink)}
+.btn.full{width:100%;font-size:28px;padding:16px}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+.small{font-size:15px;color:var(--sub)}
+.file{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.file .btn{font-size:16px;padding:8px 14px;box-shadow:0 4px 0 var(--ink)}
+code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:14px}
+/* game */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.stat{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:6px 10px;text-align:center}
+.stat b{display:block;font-size:30px;font-weight:400;line-height:1.2}
+.stat span{font-size:14px;color:var(--sub)}
+.stat.time b{color:var(--blue)}.stat.time.low b{color:var(--red)}
+.bar{height:14px;border:3px solid var(--ink);border-radius:10px;background:var(--card);overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;width:100%;background:var(--green);transition:width .25s linear}
+.bar.low i{background:var(--red)}
+.q{background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink);padding:26px 16px;text-align:center;margin-bottom:22px}
+.q small{color:var(--sub);font-size:16px}
+.front{font-size:clamp(34px,9.5vw,54px);line-height:1.25;margin:6px 0 4px;word-break:keep-all}
+.dots{font-size:30px;color:var(--sub);letter-spacing:6px}
+.hint{min-height:44px;margin-top:10px;font-size:30px;letter-spacing:5px;color:var(--blue);word-break:keep-all}
+.ans{width:100%;font:inherit;font-size:28px;text-align:center;padding:14px;border:3px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink)}
+.ans:disabled{opacity:.7}
+.msg{min-height:34px;text-align:center;margin:10px 0 6px;font-size:21px}
+.msg.ok{color:var(--green)}.msg.no{color:var(--red)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.btns .full{grid-column:1/-1}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.bar i{transition:none}}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+/* result */
+.score{font-size:76px;color:var(--blue);line-height:1.1;text-align:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+ul.miss{padding:0;margin:8px 0 0;list-style:none}
+ul.miss li{padding:8px 0;border-top:2px dashed var(--line);word-break:keep-all}
+ul.miss li b{font-weight:400;color:var(--blue)}
+</style>
+</head>
+<body>
+<div id="exitDlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="exitTtl" hidden>
+  <div class="card" style="max-width:380px;width:100%;margin:0;text-align:center">
+    <h2 id="exitTtl" style="font-size:26px">처음 화면으로 돌아갈까요?</h2>
+    <p class="small" style="margin:8px 0 18px">지금까지의 점수는 사라져요. 시간은 잠시 멈춰 있어요.</p>
+    <div class="btns"><button class="btn ghost" id="exitNo" type="button">계속 풀기</button><button class="btn blue" id="exitYes" type="button">처음으로</button></div>
+  </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+<nav class="tabs" id="tabs"><button class="gear" id="tabTeacher" type="button" aria-label="교사용" title="교사용">⚙</button></nav>
+
+<section id="s-start" class="screen on">
+  <h1>속담 <span class="hl">이어말하기</span></h1>
+  <p class="lead">앞부분을 보고 뒷부분을 맞혀 보세요. 막히면 초성 힌트를 쓸 수 있어요. 제한 시간 안에 최대한 많이 풀어 봐요!</p>
+
+  <div class="card">
+    <div class="row"><h2>제한 시간</h2><div class="big"><span id="secOut">90</span>초</div></div>
+    <input id="sec" type="range" min="30" max="300" step="10" value="90" aria-label="제한 시간(초)">
+    <div class="scale"><span>30초</span><span>300초</span></div>
+    <div class="small" id="srcInfo" style="margin-top:12px"></div>
+  </div>
+  <button class="btn blue full" id="start">게임 시작!</button>
+</section>
+
+<section id="s-lock" class="screen">
+  <h1 style="font-size:clamp(32px,8vw,46px)">교사용 <span class="hl">PIN 입력</span></h1>
+  <p class="lead">교사용 화면을 보려면 PIN 4자리를 입력해 주세요.</p>
+  <div class="card">
+    <input class="ans" id="lockIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="● ● ● ●" aria-label="PIN 4자리">
+    <div class="msg" id="lockMsg" role="status" aria-live="polite"></div>
+    <button class="btn blue full" id="lockBtn" type="button">확인</button>
+    <button class="btn ghost full" id="lockBack" type="button" style="margin-top:14px;font-size:20px">돌아가기</button>
+  </div>
+</section>
+
+<section id="s-teacher" class="screen">
+  <h1 style="font-size:clamp(32px,8vw,46px)">교사용 <span class="hl">문제 관리</span></h1>
+  <p class="lead">선생님을 위한 화면이에요. CSV 파일로 문제를 바꾸면 학생 게임에 바로 적용돼요.</p>
+  <div class="card">
+    <h2>문제 파일 올리기</h2>
+    <p class="small" style="margin:4px 0 0">한 줄에 <code>앞구절,뒷구절</code> 형식으로 적어 주세요. 다른 정답이 있으면 세 번째 칸에 <code>|</code>로 나누어 적어요. 첫 줄의 제목 행은 있어도 괜찮아요.</p>
+    <div class="file">
+      <label class="btn ghost" for="csv" style="display:inline-block">CSV 파일 선택</label>
+      <input id="csv" type="file" accept=".csv,text/csv,text/plain" style="position:absolute;opacity:0;width:1px;height:1px">
+      <button class="btn ghost" id="resetSrc" type="button" hidden>기본 문제로 되돌리기</button>
+    </div>
+    <div id="tStatus" role="status" aria-live="polite" style="margin-top:14px"></div>
+    <div class="small" style="margin-top:10px">미리보기 (앞 8개)</div>
+    <ul class="miss" id="tPreview"></ul>
+  </div>
+  <div class="card">
+    <h2>교사용 PIN</h2>
+    <div class="small" id="pinStatus"></div>
+    <div class="file">
+      <input class="ans" id="pinNew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="새 PIN 4자리" aria-label="새 PIN 숫자 4자리" style="max-width:200px;font-size:22px;padding:10px">
+      <button class="btn ghost" id="pinSave" type="button">PIN 설정</button>
+      <button class="btn ghost" id="pinClear" type="button" hidden>PIN 해제</button>
+    </div>
+    <div id="pinMsg" class="small" role="status" aria-live="polite" style="margin-top:8px"></div>
+  </div>
+  <button class="btn blue full" id="tBack" type="button">학생 화면으로 돌아가기</button>
+</section>
+
+<section id="s-game" class="screen">
+  <div style="margin-bottom:12px"><button class="btn ghost" id="exitBtn" type="button" style="font-size:16px;padding:6px 14px;box-shadow:0 4px 0 var(--ink)">← 처음으로</button></div>
+  <div class="stats" aria-live="off">
+    <div class="stat"><b id="sScore">0</b><span>점수</span></div>
+    <div class="stat time" id="sTimeBox"><b id="sTime">90</b><span>남은 시간(초)</span></div>
+    <div class="stat"><b id="sRight">0/0</b><span>맞힌 문제</span></div>
+  </div>
+  <div class="bar" id="bar"><i id="barI"></i></div>
+
+  <div class="q" id="qBox">
+    <small>뒷부분을 이어 보세요</small>
+    <div class="front" id="front"></div>
+    <div class="dots">…</div>
+    <div class="hint" id="hint" aria-live="polite"></div>
+  </div>
+
+  <input class="ans" id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="정답을 입력하세요" aria-label="정답 입력">
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  <div class="btns">
+    <button class="btn blue full" id="check" type="button">정답 확인</button>
+    <button class="btn full" id="hintBtn" type="button">초성 힌트 (2)</button>
+    <button class="btn ghost" id="passShow" type="button" style="font-size:18px">정답 보고 넘어가기</button>
+    <button class="btn ghost" id="pass" type="button" style="font-size:18px">그냥 건너뛰기</button>
+  </div>
+</section>
+
+<section id="s-end" class="screen">
+  <h1 style="text-align:center">끝! <span class="hl">수고했어요</span></h1>
+  <div class="card">
+    <div class="score"><span id="eScore">0</span>점</div>
+    <div class="grid3">
+      <div class="stat"><b id="eRight">0</b><span>맞힌 문제</span></div>
+      <div class="stat"><b id="eTried">0</b><span>푼 문제</span></div>
+      <div class="stat"><b id="eRate">0%</b><span>정답률</span></div>
+    </div>
+    <div id="missWrap" hidden>
+      <h2>다시 볼 속담</h2>
+      <ul class="miss" id="miss"></ul>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn blue" id="again" type="button">다시 하기</button>
+    <button class="btn ghost" id="home" type="button">처음으로</button>
+  </div>
+</section>
+</main>
+
+<script>
+const DEFAULTS=[
+["콩 심은 데","콩 나고 팥 심은 데 팥 난다"],["가는 말이 고와야","오는 말이 곱다"],["낮말은 새가 듣고","밤말은 쥐가 듣는다"],
+["호랑이도 제 말 하면","온다"],["티끌 모아","태산"],["천 리 길도","한 걸음부터"],["소 잃고","외양간 고친다"],
+["원숭이도 나무에서","떨어진다"],["아니 땐 굴뚝에","연기 나랴"],["누워서","떡 먹기"],["식은 죽","먹기"],
+["우물 안","개구리"],["개천에서","용 난다"],["사공이 많으면","배가 산으로 간다"],["세 살 버릇","여든까지 간다"],
+["백지장도 맞들면","낫다"],["고래 싸움에","새우 등 터진다"],["못된 송아지","엉덩이에 뿔 난다"],["윗물이 맑아야","아랫물이 맑다"],
+["하늘이 무너져도","솟아날 구멍이 있다"],["열 번 찍어","안 넘어가는 나무 없다"],["바늘 도둑이","소 도둑 된다"],
+["보기 좋은 떡이","먹기도 좋다"],["같은 값이면","다홍치마"],["등잔 밑이","어둡다"],["말 한마디로","천 냥 빚을 갚는다"],
+["서당 개 삼 년이면","풍월을 읊는다"],["믿는 도끼에","발등 찍힌다"],["가랑비에","옷 젖는 줄 모른다"],["구슬이 서 말이라도","꿰어야 보배"],
+["쇠귀에","경 읽기"],["꿩 먹고","알 먹는다|알 먹기"],["호랑이에게 물려가도","정신만 차리면 산다"],["작은 고추가","더 맵다"],["발 없는 말이","천 리 간다"]
+].map(r=>{const [b,...alt]=r[1].split('|');return{front:r[0],back:b,alts:alt}});
+
+const $=id=>document.getElementById(id);
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+let bank=DEFAULTS.slice(), g=null, timer=null, lastSec=90, custom=false;
+const LS='proverbQuizBank';
+function setInfo(){$('srcInfo').textContent=`오늘의 속담 ${bank.length}개`}
+function saveBank(){try{localStorage.setItem(LS,JSON.stringify(bank));return true}catch(_){return false}}
+function loadSaved(){try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(Array.isArray(l)&&l.length&&l.every(x=>x&&x.front&&x.back)){bank=l.map(x=>({front:x.front,back:x.back,alts:x.alts||[]}));custom=true}}catch(_){}}
+function renderTeacher(msg){
+  $('tStatus').textContent=msg||`현재 문제: ${custom?'올린 파일':'기본 속담'} ${bank.length}개`;
+  const ul=$('tPreview');ul.innerHTML='';
+  bank.slice(0,8).forEach(m=>{const li=document.createElement('li');li.innerHTML='<span></span> <b></b>';li.children[0].textContent=m.front;li.children[1].textContent=m.back;ul.appendChild(li)});
+  $('resetSrc').hidden=!custom;
+}
+
+/* ---------- screens ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  $('tabs').hidden=!(id==='s-start'||id==='s-end');
+  window.scrollTo(0,0);
+}
+
+$('tabTeacher').addEventListener('click',()=>{if(location.hash==='#teacher')gate();else location.hash='#teacher'});
+$('sec').addEventListener('input',e=>{$('secOut').textContent=e.target.value});
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  const rows=[];let row=[],cur='',q=false;
+  text=text.replace(/^\uFEFF/,'');
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++} else q=false } else cur+=c }
+    else if(c==='"') q=true;
+    else if(c===','||c==='\t'){row.push(cur);cur=''}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(cur);rows.push(row);row=[];cur='' }
+    else cur+=c;
+  }
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  return rows.map(r=>r.map(x=>x.trim())).filter(r=>r[0]&&r[1]);
+}
+function toBank(rows){
+  if(rows.length&&/앞|question|front/i.test(rows[0][0])&&/뒷|answer|back|정답/i.test(rows[0][1]))rows=rows.slice(1);
+  return rows.map(r=>({front:r[0],back:r[1],alts:(r[2]||'').split('|').map(s=>s.trim()).filter(Boolean)}));
+}
+$('csv').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const buf=await f.arrayBuffer(); let text;
+  try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){text=new TextDecoder('euc-kr').decode(buf)}
+  const list=toBank(parseCSV(text));
+  if(!list.length){renderTeacher('읽을 수 있는 문제가 없어요. 「앞구절,뒷구절」 형식인지 확인해 주세요.');return}
+  bank=list;custom=true;const ok=saveBank();setInfo();
+  renderTeacher(`「${f.name}」에서 속담 ${list.length}개를 불러왔어요. `+(ok?'이 기기에 저장했어요.':'이 기기에는 저장되지 않아, 페이지를 닫으면 사라져요.'));$('csv').value='';
+});
+$('resetSrc').addEventListener('click',()=>{bank=DEFAULTS.slice();custom=false;try{localStorage.removeItem(LS)}catch(_){}setInfo();renderTeacher('기본 속담으로 되돌렸어요.')});
+
+/* ---------- answer check ---------- */
+const norm=s=>s.normalize('NFC').replace(/[\s.,!?'"“”‘’~·…\-]/g,'').toLowerCase();
+/* 넓은 정답 인정: 조사·어미 무시, 소리 나는 대로 쓴 받침/모음 혼동 허용, 일부 오타 허용, 앞부분만 쓴 답 허용 */
+const ENDS=/(입니다|이에요|예요|이다|다|요|이|가|은|는|을|를|에|도|만|의|야|지|죠|나|니|네|라|랴)$/;
+const JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const JONG=' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+const VOW={'ㅐ':'ㅔ','ㅒ':'ㅖ','ㅙ':'ㅔ','ㅞ':'ㅔ','ㅚ':'ㅔ'};
+const FIN={'ㄲ':'ㄱ','ㅋ':'ㄱ','ㄳ':'ㄱ','ㅅ':'ㄷ','ㅆ':'ㄷ','ㅈ':'ㄷ','ㅊ':'ㄷ','ㅌ':'ㄷ','ㅎ':'ㄷ','ㅍ':'ㅂ','ㅄ':'ㅂ'};
+function jamo(s){
+  let o='';
+  for(const ch of s){
+    const c=ch.charCodeAt(0)-0xAC00;
+    if(c<0||c>11171){o+=ch;continue}
+    const j=JUNG[Math.floor((c%588)/28)],t=JONG[c%28];
+    o+=CHO[Math.floor(c/588)]+(VOW[j]||j)+(t===' '?'':(FIN[t]||t));
+  }
+  return o;
+}
+function lev(a,b){
+  const d=Array.from({length:a.length+1},(_,i)=>[i]);
+  for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length];
+}
+function matchOne(n,t){
+  if(!n||!t)return false;
+  if(n===t)return true;
+  if(t.length>=2&&n.includes(t))return true;
+  const ln=n.replace(ENDS,'')||n,lt=t.replace(ENDS,'')||t;
+  if(ln===lt)return true;
+  if(t.startsWith(n)&&n.length>=3&&n.length/t.length>=0.7)return true;
+  const a=jamo(ln),b=jamo(lt),m=Math.max(a.length,b.length);
+  if(m<5)return a===b;
+  return 1-lev(a,b)/m>=0.78;
+}
+function isCorrect(input,item){
+  let n=norm(input); const f=norm(item.front);
+  if(n.startsWith(f)&&n.length>f.length)n=n.slice(f.length);
+  return [item.back,...item.alts].some(a=>matchOne(n,norm(a)));
+}
+
+/* ---------- hints ---------- */
+function choOf(ch){const c=ch.charCodeAt(0)-0xAC00;return c>=0&&c<=11171?CHO[Math.floor(c/588)]:ch}
+function hintText(ans,level){
+  return ans.split(' ').map(w=>[...w].map((ch,i)=>level===2&&i===0?ch:choOf(ch)).join('')).join('  ');
+}
+
+/* ---------- game ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startGame(){
+  lastSec=+$('sec').value;
+  g={total:lastSec*1000,end:Date.now()+lastSec*1000,score:0,right:0,tried:0,hints:0,lock:false,deck:shuffle(bank),cur:null,missed:[],over:false};
+  show('s-game');updateStats();nextQ();
+  clearInterval(timer);timer=setInterval(tick,200);
+}
+function nextQ(){
+  if(!g.deck.length)g.deck=shuffle(bank);
+  g.cur=g.deck.pop();g.hints=0;g.lock=false;
+  $('front').textContent=g.cur.front;$('hint').textContent='';$('msg').textContent='';$('msg').className='msg';
+  $('ans').value='';$('ans').disabled=false;
+  ['check','hintBtn','pass','passShow'].forEach(i=>$(i).disabled=false);
+  $('hintBtn').textContent='초성 힌트 (2)';
+  $('ans').focus();
+}
+function updateStats(){
+  const left=Math.max(0,Math.ceil((g.end-Date.now())/1000));
+  $('sScore').textContent=g.score;$('sTime').textContent=left;
+  $('sRight').textContent=`${g.right}/${g.tried}`;
+  const pct=Math.max(0,(g.end-Date.now())/g.total*100);
+  $('barI').style.width=pct+'%';
+  const low=left<=10;$('sTimeBox').classList.toggle('low',low);$('bar').classList.toggle('low',low);
+}
+function tick(){updateStats();if(Date.now()>=g.end)endGame()}
+function setLock(v){g.lock=v;['ans','check','hintBtn','pass','passShow'].forEach(i=>$(i).disabled=v)}
+
+function submit(){
+  if(g.lock||g.over)return;
+  const v=$('ans').value.trim(); if(!v)return;
+  if(isCorrect(v,g.cur)){
+    const pts=Math.max(4,10-3*g.hints);
+    g.score+=pts;g.right++;g.tried++;updateStats();setLock(true);
+    $('msg').textContent=`정답! +${pts}점  ${g.cur.front} ${g.cur.back}`;$('msg').className='msg ok';
+    confetti();
+    setTimeout(()=>{if(!g.over)nextQ()},1000);
+  }else{
+    $('msg').textContent='아쉬워요! 다시 생각해 볼까요?';$('msg').className='msg no';
+    const b=$('qBox');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+    $('ans').select();
+  }
+}
+function useHint(){
+  if(g.lock||g.hints>=2)return;
+  g.hints++;$('hint').textContent=hintText(g.cur.back,g.hints);
+  $('hintBtn').textContent=`초성 힌트 (${2-g.hints})`;
+  if(g.hints>=2)$('hintBtn').disabled=true;
+  $('ans').focus();
+}
+function pass(showAns){
+  if(g.lock||g.over)return;
+  g.tried++;g.missed.push(g.cur);updateStats();setLock(true);
+  if(showAns){$('msg').textContent=`정답: ${g.cur.front} ${g.cur.back}`;$('msg').className='msg no'}
+  else{$('msg').textContent='건너뛰었어요. 다음 문제로 가요!';$('msg').className='msg'}
+  setTimeout(()=>{if(!g.over)nextQ()},showAns?1800:700);
+}
+function endGame(){
+  if(g.over)return;g.over=true;clearInterval(timer);
+  if(!g.lock&&g.cur&&$('ans').value.trim()!==''){g.tried++;g.missed.push(g.cur)}
+  $('eScore').textContent=g.score;$('eRight').textContent=g.right;$('eTried').textContent=g.tried;
+  $('eRate').textContent=(g.tried?Math.round(g.right/g.tried*100):0)+'%';
+  const ul=$('miss');ul.innerHTML='';
+  g.missed.slice(0,10).forEach(m=>{const li=document.createElement('li');li.innerHTML='<span></span> <b></b>';li.children[0].textContent=m.front;li.children[1].textContent=m.back;ul.appendChild(li)});
+  $('missWrap').hidden=!g.missed.length;
+  show('s-end');
+}
+$('start').addEventListener('click',startGame);
+$('tBack').addEventListener('click',()=>{location.hash=''});
+function route(){
+  if(location.hash==='#teacher'){
+    if(g&&!g.over){g.over=true;clearInterval(timer)}
+    gate();
+  }else if($('s-teacher').classList.contains('on')||$('s-lock').classList.contains('on')){unlocked=false;show('s-start')}
+}
+addEventListener('hashchange',route);
+const LSP='proverbQuizPin';let unlocked=false,fails=0,lockedUntil=0;
+async function hashPin(p){
+  const s='속담퀴즈|'+p;
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(_){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+h}
+}
+function getPin(){try{return localStorage.getItem(LSP)}catch(_){return null}}
+function hasPin(){return !!getPin()}
+function pinUI(){
+  $('pinStatus').textContent=hasPin()?'PIN이 설정되어 있어요. 교사용 화면을 열 때마다 PIN을 물어봐요.':'아직 PIN이 없어요. PIN을 설정하면 학생이 교사용 화면을 열 수 없어요.';
+  $('pinSave').textContent=hasPin()?'PIN 변경':'PIN 설정';$('pinClear').hidden=!hasPin();
+}
+function gate(){
+  if(hasPin()&&!unlocked){$('lockIn').value='';$('lockMsg').textContent='';$('lockMsg').className='msg';show('s-lock');$('lockIn').focus()}
+  else{renderTeacher();pinUI();$('pinMsg').textContent='';show('s-teacher')}
+}
+async function tryUnlock(){
+  const msg=(t,c)=>{$('lockMsg').textContent=t;$('lockMsg').className='msg'+(c?' '+c:'')};
+  const wait=lockedUntil-Date.now();
+  if(wait>0){msg(`잠시 후 다시 시도해 주세요 (${Math.ceil(wait/1000)}초)`,'no');return}
+  const v=$('lockIn').value.trim();
+  if(!/^\d{4}$/.test(v)){msg('숫자 4자리를 입력해 주세요.','no');return}
+  if(await hashPin(v)===getPin()){unlocked=true;fails=0;gate();return}
+  fails++;$('lockIn').value='';
+  if(fails>=5){lockedUntil=Date.now()+30000;fails=0;msg('5번 틀렸어요. 30초 뒤에 다시 해 주세요.','no')}
+  else msg(`PIN이 달라요. (${fails}/5)`,'no');
+  const i=$('lockIn');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');
+}
+$('lockBtn').addEventListener('click',tryUnlock);
+$('lockBack').addEventListener('click',()=>{location.hash=''});
+$('lockIn').addEventListener('keydown',e=>{if(e.key==='Enter')tryUnlock()});
+$('pinSave').addEventListener('click',async()=>{
+  const v=$('pinNew').value.trim();
+  if(!/^\d{4}$/.test(v)){$('pinMsg').textContent='숫자 4자리를 입력해 주세요.';return}
+  try{localStorage.setItem(LSP,await hashPin(v))}catch(_){$('pinMsg').textContent='이 기기에서는 PIN을 저장할 수 없어요.';return}
+  unlocked=true;$('pinNew').value='';pinUI();$('pinMsg').textContent='PIN을 저장했어요. 다음에 교사용 화면을 열 때부터 물어봐요.';
+});
+$('pinClear').addEventListener('click',()=>{try{localStorage.removeItem(LSP)}catch(_){}pinUI();$('pinMsg').textContent='PIN을 해제했어요.'});
+loadSaved();setInfo();route();
+$('check').addEventListener('click',submit);
+$('hintBtn').addEventListener('click',useHint);
+$('pass').addEventListener('click',()=>pass(false));
+$('passShow').addEventListener('click',()=>pass(true));
+$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)submit()});
+$('again').addEventListener('click',startGame);
+let pauseAt=0;
+$('exitBtn').addEventListener('click',()=>{if(!g||g.over)return;clearInterval(timer);pauseAt=Date.now();$('exitDlg').hidden=false;$('exitNo').focus()});
+$('exitNo').addEventListener('click',()=>{$('exitDlg').hidden=true;if(g&&!g.over){g.end+=Date.now()-pauseAt;timer=setInterval(tick,200);updateStats();$('ans').focus()}});
+$('exitYes').addEventListener('click',()=>{$('exitDlg').hidden=true;if(g)g.over=true;clearInterval(timer);show('s-start')});
+$('home').addEventListener('click',()=>show('s-start'));
+
+/* ---------- confetti ---------- */
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+function fit(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
+addEventListener('resize',fit);fit();
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cols=['#ffd84d','#3b5bdb','#1f9d67','#e5484d','#ff8fab','#4dd2ff'];
+  const r=$('qBox').getBoundingClientRect(),d=devicePixelRatio;
+  for(let k=0;k<3;k++){
+    const ox=(k===0?r.left:k===1?r.right:(r.left+r.right)/2)*d,oy=(k===2?r.top:r.top+r.height*.6)*d;
+    for(let i=0;i<34;i++){
+      const a=(k===0?-Math.PI*.75:k===1?-Math.PI*.25:-Math.PI/2)+(Math.random()-.5)*1.2,s=(6+Math.random()*9)*d;
+      parts.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,w:(6+Math.random()*6)*d,h:(4+Math.random()*5)*d,c:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:0});
+    }
+  }
+  if(!raf)raf=requestAnimationFrame(loop);
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.life++;p.vy+=.35*devicePixelRatio;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=Math.max(0,1-p.life/70);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});
+  parts=parts.filter(p=>p.life<70);
+  raf=parts.length?requestAnimationFrame(loop):0;
+  if(!parts.length)cx.clearRect(0,0,cv.width,cv.height);
+}
+</script>
+</body>
+</html>
